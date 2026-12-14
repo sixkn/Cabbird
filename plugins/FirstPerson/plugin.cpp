@@ -267,6 +267,7 @@ bool InstallHook(Context& c) {
             const std::string detail(status.message.data, status.message.size);
             LogDetail(c, c.hook_logged, detail.c_str());
         } else LogOnce(c, c.hook_logged, "log.hook", "First Person: native camera state hook is unavailable");
+        static_cast<void>(c.hook.Release());
     } else c.issue.store(Issue::None);
     return Succeeded(status);
 }
@@ -305,8 +306,10 @@ void InstallVisibilityHook(Context& c, Runtime& r) {
             status = c.fade_hook.Enable();
         }
         c.visibility_unavailable.store(!Succeeded(status));
-        if (!Succeeded(status))
+        if (!Succeeded(status)) {
             LogOnce(c, c.visibility_logged, "log.visibility_hook", "First Person: model visibility hook is unavailable");
+            static_cast<void>(c.fade_hook.Release());
+        }
     } catch (const std::exception& error) { LogDetail(c, c.visibility_logged, error.what()); }
     catch (...) {
         LogOnce(c, c.visibility_logged, "log.visibility_hook", "First Person: model visibility hook is unavailable");

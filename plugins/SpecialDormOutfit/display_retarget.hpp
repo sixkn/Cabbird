@@ -824,6 +824,7 @@ class DisplayRetarget {
             active_.store(nullptr);
             std::string reason="Post-animation display callback unavailable (status "+std::to_string(status.code)+")";
             if(status.message.data&&status.message.size)reason+=": "+std::string(status.message.data,status.message.size);
+            static_cast<void>(hook_.Release());
             Require(false,reason);
         }
     }
