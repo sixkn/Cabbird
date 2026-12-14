@@ -353,7 +353,7 @@ template <typename Resolve>
             if (actual.empty() || !Succeeded(detail::ReadProfileBytes(core, hooks, address,
                     {actual.data(), actual.size()}))) continue;
             if (actual == candidate.entry) return true;
-            if (!hooks && observer_detour && actual.size() > 5 && actual[0] == 0xE9 &&
+            if (observer_detour && actual.size() > 5 && actual[0] == 0xE9 &&
                 std::equal(actual.begin() + 5, actual.end(), candidate.entry.begin() + 5)) return true;
         }
     } catch (...) {}
