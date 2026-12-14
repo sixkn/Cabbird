@@ -36,4 +36,5 @@ function Get-CabbirdSbomDependencies([string]$Component) {
 }
 
 . (Join-Path $PSScriptRoot 'ABCFrameworkTools.ps1')
-. (Resolve-ABCFrameworkTool 'tools/release_artifacts.ps1') -BrandPascal 'Cabbird' -NamespaceBaseUri 'https://cabbird.invalid/spdx' -DependencyProvider ${function:Get-CabbirdSbomDependencies}
+$abcArtifactBuild = if (Get-Variable BuildDirectory -ErrorAction SilentlyContinue) { $BuildDirectory } else { '.build/windows-vs2022' }
+. (Resolve-ABCFrameworkTool 'tools/release_artifacts.ps1' -BuildDirectory $abcArtifactBuild) -BrandPascal 'Cabbird' -NamespaceBaseUri 'https://cabbird.invalid/spdx' -DependencyProvider ${function:Get-CabbirdSbomDependencies}

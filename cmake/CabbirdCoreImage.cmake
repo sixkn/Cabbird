@@ -37,6 +37,7 @@ add_dependencies(cabbird_core_image cabbird_runtime_resources)
 # Cabbird.Core is manually mapped: loader-managed TLS and static-init guards
 # cannot be used. Thread-local state uses the FLS-backed ThreadLocalValue.
 set(CABBIRD_MANUAL_MAP_TLS_FREE_TARGETS
+    abc_ui_materials abc_render_shader_bytecode
     cabbird_core_image
     cabbird_runtime
     cabbird_core

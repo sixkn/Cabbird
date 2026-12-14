@@ -1,22 +1,16 @@
 #pragma once
 
 #include <abc/launcher/release_update.hpp>
+#include <abc/launcher_config.hpp>
 #include <array>
 
 namespace cabbird::launcher {
-// The repository that publishes this launcher, and the asset its runtime ZIP is published as.
-// Both are release data rather than translation: a translated repository name would point at a
-// release that does not exist.
-inline constexpr std::string_view kReleaseRepository{"CabbirdAP/Cabbird"};
-inline constexpr std::string_view kReleasePageUrl{
-    "https://github.com/CabbirdAP/Cabbird/releases/latest"};
-inline constexpr std::string_view kReleaseRuntimeAssetSuffix{"-runtime.zip"};
-inline constexpr std::wstring_view kLauncherExecutableName{L"CabbirdLauncher.exe"};
-// Used only when the release notes do not publish a share link for that provider.
-inline constexpr std::string_view kReleaseQuarkUrl{
-    "https://pan.quark.cn/s/2f550768bf62?pwd=Yegd"};
-inline constexpr std::string_view kReleaseBaiduUrl{
-    "https://pan.baidu.com/s/1TsfvjgpcgGa0neNu1DlwUQ?pwd=24kt"};
+using abc::launcher::release_metadata::kReleaseRepository;
+using abc::launcher::release_metadata::kReleasePageUrl;
+using abc::launcher::release_metadata::kReleaseRuntimeAssetSuffix;
+using abc::launcher::release_metadata::kLauncherExecutableName;
+using abc::launcher::release_metadata::kReleaseQuarkUrl;
+using abc::launcher::release_metadata::kReleaseBaiduUrl;
 // The release lookup and the package download both address github.com, which a restricted network
 // may not reach at all. These mirrors take an absolute github.com URL behind their own host and
 // forward it, so the same request can be asked through them. They carry the lookup only: the package

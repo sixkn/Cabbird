@@ -7707,7 +7707,10 @@ CabbirdStatusV1 MetadataQuery(const Request* request, Result* result, Query quer
 }
 CabbirdStatusV1 CABBIRD_CALL MetadataMethod(void*, const CabbirdUnityMethodRequestV1* request,
                                             CabbirdUnityMethodResultV1* result) {
-    return MetadataQuery(request, result, ResolveUnityMetadataMethod);
+    return MetadataQuery(request, result, [](const auto* method_request, auto* method_result) {
+        const auto* owner = UnityAdapterServices::Current();
+        return ResolveUnityMetadataMethod(method_request, method_result, owner ? owner->Hooks().get() : nullptr);
+    });
 }
 CabbirdStatusV1 CABBIRD_CALL MetadataField(void*, const CabbirdUnityFieldRequestV1* request,
                                            CabbirdUnityFieldResultV1* result) {

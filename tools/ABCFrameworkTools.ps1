@@ -1,10 +1,12 @@
 # Resolve the framework selected by local CMake, or the locked submodule on a fresh checkout.
 function Resolve-ABCFrameworkTool {
-    param([Parameter(Mandatory)][string]$RelativePath)
+    param([Parameter(Mandatory)][string]$RelativePath, [string]$BuildDirectory = '.build/windows-vs2022')
     $abcProductRoot = Split-Path -Parent $PSScriptRoot
     $abcCandidates = [Collections.Generic.List[string]]::new()
     if ($env:ABC_SOURCE_DIR) { $abcCandidates.Add($env:ABC_SOURCE_DIR) }
-    $abcCachePath = Join-Path $abcProductRoot '.build/windows-vs2022/CMakeCache.txt'
+    if ([string]::IsNullOrWhiteSpace($BuildDirectory)) { $BuildDirectory = '.build/windows-vs2022' }
+    $abcBuildRoot = if ([IO.Path]::IsPathRooted($BuildDirectory)) { $BuildDirectory } else { Join-Path $abcProductRoot $BuildDirectory }
+    $abcCachePath = Join-Path $abcBuildRoot 'CMakeCache.txt'
     if (Test-Path -LiteralPath $abcCachePath) {
         $abcCache = Get-Content -LiteralPath $abcCachePath -Raw
         $abcSource = [regex]::Match($abcCache, '(?m)^ABC_SOURCE_DIR:[^=]*=(.+)$')

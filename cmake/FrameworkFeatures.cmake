@@ -19,3 +19,8 @@ else()
     set(ABC_RUNTIME_VERSION_STRING "1.0.0")
 endif()
 include("${CMAKE_CURRENT_LIST_DIR}/LauncherIdentity.cmake" OPTIONAL)
+
+# Product telemetry protocol is configured independently of shared runtime code.
+set(ABC_TELEMETRY_POW_HEADER_PREFIX "X-Cabbird")
+set(ABC_CONFIG_LEGACY_TELEMETRY_ENDPOINT "https://telemetry.cabbird.com/v1/collect")
+set(ABC_CONFIG_MIGRATED_TELEMETRY_ENDPOINT "https://cabbird.bananatelemetry.uk/v1/collect")

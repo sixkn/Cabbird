@@ -6,15 +6,9 @@ if(POLICY CMP0168)
 endif()
 include(FetchContent)
 
-if(NOT CABBIRD_DEPS_SOURCE_DIR)
-    get_filename_component(_cabbird_sibling "${CMAKE_SOURCE_DIR}/.." ABSOLUTE)
-    set(_cabbird_candidate "${_cabbird_sibling}/Anomaly/.build/windows-vs2022/_deps")
-    if(EXISTS "${_cabbird_candidate}/nlohmann_json-src/include/nlohmann/json.hpp")
-        set(CABBIRD_DEPS_SOURCE_DIR "${_cabbird_candidate}")
-        message(STATUS
-            "Cabbird: reusing locally cached dependency sources from "
-            "pre-fetched dependencies at ${CABBIRD_DEPS_SOURCE_DIR}")
-    endif()
+set(ABC_DEPS_SOURCE_DIR "$ENV{ABC_DEPS_SOURCE_DIR}" CACHE PATH "Optional dependency source cache")
+if(NOT CABBIRD_DEPS_SOURCE_DIR AND ABC_DEPS_SOURCE_DIR)
+    set(CABBIRD_DEPS_SOURCE_DIR "${ABC_DEPS_SOURCE_DIR}")
 endif()
 
 if(CABBIRD_DEPS_SOURCE_DIR)
