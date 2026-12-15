@@ -374,7 +374,7 @@ public:
             for (const auto& candidate : symbol.candidates)
                 if (!candidate.pattern.empty()) results_.try_emplace(candidate.pattern);
         }
-        const auto v3 = prefer_batch
+        const auto v3 = (prefer_batch && results_.size() > 1)
             ? host.Query<CabbirdSignatureServiceV3>(CABBIRD_SIGNATURE_SERVICE_V3_ID,
                 CABBIRD_SIGNATURE_SERVICE_V3_VERSION)
             : ServiceRef<CabbirdSignatureServiceV3>{};
