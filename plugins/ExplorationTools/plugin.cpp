@@ -105,12 +105,12 @@ struct Model {
     Json report = Json::object();
     TargetSelection selection;
     CabbirdUnityPlayerSnapshotV1 player{sizeof(player)};
-    bool automatic{}, guideValid{}, minimapValid{}, radarFailed{}, reportFailed{};
+    bool automatic{}, waitingForTip{}, guideValid{}, minimapValid{}, radarFailed{}, reportFailed{};
     double target[3]{};
     std::string targetName;
     Json guideRow = Json::object();
     float mapX{}, mapY{}, mapRadius{};
-    int phase{}, done{}, skipped{}, total{};
+    int phase{}, done{}, skipped{}, manualSkipped{}, total{};
 };
 struct Context {
     explicit Context(const CabbirdHostApiV1* host) : host(host), text(host) {}
@@ -250,9 +250,8 @@ bool MatchesTarget(const Context& c, const Json& row, const Settings& settings, 
             const auto area = row.find("area_id");
             if (area == row.end() || !area->is_number_integer() || area->get<int>() != settings.area) return false;
         }
-        if (metric == ProgressMetric::Starlinks) {
-            if (settings.rareOnly && !row.value("rare", false)) return false;
-        } else if (settings.hideDone) {
+        if (metric == ProgressMetric::Starlinks && settings.rareOnly && !row.value("rare", false)) return false;
+        if (settings.hideDone) {
             const auto done = row.find("completed");
             if (done == row.end() || !done->is_boolean() || done->get<bool>()) return false;
         }
@@ -431,7 +430,16 @@ CabbirdStatusV1 CABBIRD_CALL TickV2(void* raw, const CabbirdIl2CppApiV2* api) no
                 c.explorer.Start(access,c.targets,options);
             }
         }
+        const auto previousTip = c.explorer.TipName();
         c.explorer.Tick(access,c.targets,c.report);
+        if (previousTip != c.explorer.TipName()) {
+            c.nextSnapshot = 0;
+            if (c.explorer.WaitingForTip()) {
+                const auto line = "ExplorationTools: paused for " + std::string(c.explorer.TipName()) +
+                    ", target " + c.explorer.TipContext();
+                c.core->log(c.core->user, CABBIRD_CORE_LOG_LEVEL_V1_INFO, StringView(line));
+            }
+        }
         const std::int32_t explorerTarget=c.explorer.TargetId();
         c.farm.SetExcluded(explorerTarget>0?std::span<const std::int32_t>(&explorerTarget,1):std::span<const std::int32_t>{});
         c.farm.Tick(access,c.targets);
@@ -445,6 +453,8 @@ CabbirdStatusV1 CABBIRD_CALL TickV2(void* raw, const CabbirdIl2CppApiV2* api) no
             c.nextSnapshot=GetTickCount64()+(settings->guide?500:1000);
             c.snapshotSelection = selection;
             auto model=std::make_shared<Model>();
+            model->waitingForTip = c.explorer.WaitingForTip();
+            model->manualSkipped = c.explorer.ManualSkipped();
             model->selection = selection;
             model->player=player;model->automatic=c.automatic;model->phase=c.phase;model->done=c.done;model->skipped=c.skipped;model->total=c.total;
             try {
@@ -699,6 +709,8 @@ void CABBIRD_CALL Draw(void* raw, const CabbirdUiServiceV1* ui) noexcept {
             ui->text(ui->user, StringView(c.text.Text("error.player", "Regain control of your character. If transformed, finish or leave the challenge")));
         else if (issue == SceneIssue::NotPrepared)
             ui->text(ui->user, StringView(c.text.Text("error.scene", "Enter a scene before using this action")));
+        else if (model && model->waitingForTip)
+            ui->text(ui->user, StringView(c.text.Text("progress.dialog", "Exploration paused. Dismiss the game dialog to resume")));
         bool hotkeys_drawn{};
         struct Capture {
             Context& c; bool& drawn;
@@ -732,8 +744,14 @@ void CABBIRD_CALL Draw(void* raw, const CabbirdUiServiceV1* ui) noexcept {
             if (c.automaticFailed.load()) ui->text(ui->user, StringView(c.text.Text("error.automatic", "Exploration failed; check the log and retry")));
             if (model && model->total > 0) {
                 const auto done = std::to_string(model->done), total = std::to_string(model->total), skipped = std::to_string(model->skipped);
-                const std::string_view args[]{done, total, skipped};
-                ui->text(ui->user, StringView(c.text.Format("progress.targets", "{0}/{1} - skipped {2}", args)));
+                if (model->manualSkipped > 0) {
+                    const auto count = std::to_string(model->manualSkipped);
+                    const std::string_view args[]{done, total, skipped, count};
+                    ui->text(ui->user, StringView(c.text.Format("progress.targets-manual", "{0}/{1} - skipped {2} ({3} manual)", args)));
+                } else {
+                    const std::string_view args[]{done, total, skipped};
+                    ui->text(ui->user, StringView(c.text.Format("progress.targets", "{0}/{1} - skipped {2}", args)));
+                }
             }
         });
         tab(c.text.Text("tab.progress", "Exploration progress"), "exploration.progress", [&] {

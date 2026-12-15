@@ -27,6 +27,7 @@ abc::PlatformDiagnostics NormalizeDiagnostics(PlatformDiagnostics diagnostics) {
         diagnostics.notice_source = CreateProductNoticeSource();
     }
     diagnostics.features.notice_behavior = abc::PlatformHostNoticeBehavior::SessionAcceptance;
+    diagnostics.features.initial_performance_sort = abc::PlatformPerformanceSort::MillisecondsPerSecond;
     diagnostics.features.fill_standalone_client = true;
     diagnostics.features.adaptive_notice_colors = true;
     diagnostics.features.opaque_management_canvas = true;
@@ -102,8 +103,6 @@ void RunEmbeddedPlatform(const std::filesystem::path& root, const AnalyzerConfig
     abc::render::RunEmbeddedPlatform(root, host_config, stop_token, std::move(common),
         std::move(plugins), abc::render::dx11::CreateDx11EmbeddedRenderer({
             .proxy_swap_chain_support = true,
-            .release_cpu_font_raster = true,
-            .mutation_driven_resource_collection = false,
             .rotated_texture_viewport_origin = true}), std::move(extension));
 }
 
